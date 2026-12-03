@@ -1,3 +1,28 @@
+import math
+
+# SLH-DSA-SHAKE-128f parameters
+N = 16
+H = 66
+D = 22
+H_PRIME = H // D
+
+A = 6
+K = 33
+
+LG_W = 4
+W = 1 << LG_W
+
+M = 34
+
+# WOTS+ parameters
+LEN_1 = math.ceil((8 * N) / LG_W)
+LEN_2 = math.floor(math.log(LEN_1 * (W - 1), W)) + 1
+
+LEN = LEN_1 + LEN_2
+
+WOTS_PK_SIZE = N
+WOTS_SIG_SIZE = LEN * N
+
 WOTS_HASH = 0
 WOTS_PK = 1
 TREE = 2
@@ -40,3 +65,24 @@ class ADRS:
         return int.from_bytes(self.adrs[20:24],'big')
     def getTreeIndex(self):
         return int.from_bytes(self.adrs[28:32],'big')
+    def setChainAddress(self, i):
+        self.adrs[24:28] = i.to_bytes(4, 'big')
+
+
+def base_w(X: bytes, lg_w: int, out_len: int):
+    total_bits = len(X) * 8
+    value = int.from_bytes(X, "big")
+
+    mask = (1 << lg_w) - 1
+
+    if out_len * lg_w > total_bits:
+        raise ValueError("Insufficient input bits")
+
+    result = []
+
+    for i in range(out_len):
+        shift = total_bits - (i + 1) * lg_w
+        digit = (value >> shift) & mask
+        result.append(digit)
+
+    return result
