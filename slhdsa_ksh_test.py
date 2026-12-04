@@ -54,7 +54,7 @@ class ADRS:
         self.adrs[4:16] = t.to_bytes(12,'big')
     def setTypeAndClear(self, Y):
         self.adrs[16:20] = ADDR_TYPE_TO_ID[Y].to_bytes(4,'big')
-        self.adrs[20:32] = 0
+        self.adrs[20:32] = bytes(12)
     def setKeyPairAddress(self, i):
         self.adrs[20:24] = i.to_bytes(4,'big')
     def setTreeHeight(self, i):
@@ -99,40 +99,40 @@ def H_msg(R: bytes, PK_seed: bytes,
           PK_root: bytes, M: bytes) -> bytes:
 
     data = R + PK_seed + PK_root + M
-    return hashlib.shake_256(data).digest(8 * M_LEN)
+    return hashlib.shake_256(data).digest(M_LEN)
 
 def PRF(PK_seed: bytes, SK_seed: bytes,
         adrs: ADRS) -> bytes: #used for making secret values
 
     data = PK_seed + bytes(adrs.adrs) + SK_seed
-    return hashlib.shake_256(data).digest(8 * N)
+    return hashlib.shake_256(data).digest(N)
 
 def PRF_msg(SK_prf: bytes, opt_rand: bytes,
             M: bytes) -> bytes:
 
     data = SK_prf + opt_rand + M
-    return hashlib.shake_256(data).digest(8 * N)
+    return hashlib.shake_256(data).digest(N)
 
 
 def F(PK_seed: bytes, adrs: ADRS,
       M1: bytes) -> bytes:
 
     data = PK_seed + bytes(adrs.adrs) + M1
-    return hashlib.shake_256(data).digest(8 * N)
+    return hashlib.shake_256(data).digest(N)
 
 
 def H(PK_seed: bytes, adrs: ADRS,
       M2: bytes) -> bytes:
 
     data = PK_seed + bytes(adrs.adrs) + M2
-    return hashlib.shake_256(data).digest(8 * N)
+    return hashlib.shake_256(data).digest(N)
 
 
 def T_l(PK_seed: bytes, adrs: ADRS,
         M_l: bytes) -> bytes:
 
     data = PK_seed + bytes(adrs.adrs) + M_l
-    return hashlib.shake_256(data).digest(8 * N)
+    return hashlib.shake_256(data).digest(N)
 
 def Chain(X: bytes, i: int, s: int,
           PK_seed: bytes, adrs: ADRS) -> bytes: #the great hash chaining function
